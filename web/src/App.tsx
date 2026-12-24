@@ -10,6 +10,8 @@ const STATUSES: { status: Status; label: string }[] = [
   { status: "ahead", label: "ahead" },
 ];
 
+const PLACEHOLDER_ROWS = [1, 2, 3, 4, 5, 6];
+
 function matches(route: Route, search: string) {
   return `${route.route} ${route.name}`.toLowerCase().includes(search.trim().toLowerCase());
 }
@@ -29,6 +31,11 @@ export function App() {
   const selectedRoute = snapshot?.routes.find((route) => route.route === selected);
   const count = (status: Status) => buses.filter((bus) => bus.status === status).length;
 
+  function select(route: string | null) {
+    setSelected(route);
+    window.scrollTo({ top: 0 }); // on phones the map is above the list, so bring it back into view
+  }
+
   const updated = snapshot && new Date(snapshot.updated_at * 1000);
   const minutesOld = updated ? Math.floor((Date.now() - updated.getTime()) / 60_000) : 0;
 
@@ -36,24 +43,25 @@ export function App() {
     <div className="app">
       <main className="panel">
         <header>
-          <h1>LateBus ATX</h1>
+          <h1 translate="no">LateBus ATX</h1>
           <p className="summary" aria-live="polite">
             {!snapshot && !failed && "Finding Austin's buses…"}
             {!snapshot && failed && "Can't reach the bus data. Trying again every 15 seconds."}
             {snapshot && buses.length === 0 && "No buses are on a route right now."}
-            {snapshot && buses.length > 0 && (
+            {selectedRoute && buses.length === 1 && (
+              <>
+                The only bus on route {selectedRoute.route}{" "}
+                {count("late") === 1 ? <strong>is running late.</strong> : "isn’t running late."}
+              </>
+            )}
+            {snapshot && buses.length > 0 && !(selectedRoute && buses.length === 1) && (
               <>
                 <strong>{count("late")}</strong> of {buses.length} buses{" "}
                 {selectedRoute ? `on route ${selectedRoute.route}` : "in Austin"} are running late.
               </>
             )}
           </p>
-          {snapshot?.summary && !selected && (
-            <p className="ai">
-              {snapshot.summary.text}
-              <small>Written by AI from {clock(snapshot.summary.data_from)} data</small>
-            </p>
-          )}
+          {snapshot?.summary && !selected && <p className="ai">{snapshot.summary.text}</p>}
         </header>
 
         <ul className="legend" aria-label="Map colors">
@@ -69,7 +77,9 @@ export function App() {
           <input
             id="search"
             type="search"
-            placeholder="Number or name, like 7 or Duval"
+            name="route"
+            autoComplete="off"
+            placeholder="Number or name, like 7 or Duval…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -79,7 +89,7 @@ export function App() {
           <div className="section-head">
             <h2 id="routes-title">Routes, most delayed first</h2>
             {selected && (
-              <button type="button" className="clear" onClick={() => setSelected(null)}>
+              <button type="button" className="clear" onClick={() => select(null)}>
                 Show all buses
               </button>
             )}
@@ -89,20 +99,31 @@ export function App() {
               {search ? `No route running now matches “${search}”.` : "No routes to show right now."}
             </p>
           )}
+          {!snapshot && !failed && (
+            <ul className="loading" aria-hidden="true">
+              {PLACEHOLDER_ROWS.map((row) => (
+                <li key={row} />
+              ))}
+            </ul>
+          )}
           <ul className="routes">
             {routes.map((route) => (
               <li key={route.route}>
                 <button
                   type="button"
                   aria-pressed={route.route === selected}
-                  onClick={() => setSelected(route.route === selected ? null : route.route)}
+                  onClick={() => select(route.route === selected ? null : route.route)}
                 >
                   <span className="number">{route.route}</span>
                   <span className="name">
                     {route.name}
                     <small>
                       {route.buses} {route.buses === 1 ? "bus" : "buses"}
-                      {route.late > 0 && `, ${route.late} late`}
+                      {route.late > 0 && (
+                        <>
+                          , <b>{route.late} late</b>
+                        </>
+                      )}
                     </small>
                   </span>
                   <span className="delay" data-late={route.delay_seconds > 300}>
@@ -145,7 +166,7 @@ export function App() {
         </footer>
       </main>
       <Suspense fallback={<div className="map" />}>
-        <BusMap buses={buses} />
+        <BusMap buses={buses} selected={selected} />
       </Suspense>
     </div>
   );

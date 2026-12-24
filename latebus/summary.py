@@ -19,7 +19,9 @@ RULES = (
     "You write a short update for people waiting for a bus in Austin, Texas. "
     "Use only the facts you are given. Write one or two plain sentences, 45 words at most. "
     "Write every number as digits, exactly as given. Do not add, compare or estimate numbers. "
-    "Do not guess why buses are late or give advice. No greeting, markdown or emoji."
+    "Do not guess why buses are late or give advice. No greeting, markdown or emoji. "
+    "A delay belongs to one bus, not to its whole route: write 'A bus on route 7 is 16 minutes "
+    "behind', never 'Route 7 is 16 minutes behind'."
 )
 NUMBER_WORDS = re.compile(
     r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|half|twice|percent)\b",
@@ -51,8 +53,8 @@ def find_facts(snapshot):
 
     worst = max(late, key=lambda bus: bus["delay_seconds"])
     facts = [
-        f"The most delayed bus is on route {worst['route']} ({worst['route_name']}), "
-        f"{round(worst['delay_seconds'] / 60)} minutes behind."
+        f"The most delayed bus in the city is one bus on route {worst['route']} "
+        f"({worst['route_name']}). That bus is {round(worst['delay_seconds'] / 60)} minutes behind."
     ]
     by_route = defaultdict(int)
     for bus in late:

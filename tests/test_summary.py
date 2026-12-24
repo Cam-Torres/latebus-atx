@@ -20,7 +20,8 @@ class FactsTest(unittest.TestCase):
         self.assertEqual(
             summary.find_facts(SNAPSHOT),
             [
-                "The most delayed bus is on route 7 (Duval), 16 minutes behind.",
+                "The most delayed bus in the city is one bus on route 7 (Duval). "
+                "That bus is 16 minutes behind.",
                 "Route 7 (Duval) has the most late buses: 2.",
             ],
         )
@@ -51,7 +52,7 @@ class AskTest(unittest.TestCase):
             def do_POST(self):
                 seen["path"], seen["key"] = self.path, self.headers["Authorization"]
                 seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                message = {"role": "assistant", "content": "A route 7 bus is 16 minutes behind."}
+                message = {"role": "assistant", "content": "A bus on route 7 is 16 minutes behind."}
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(json.dumps({"result": {"choices": [{"message": message}]}}).encode())
@@ -73,7 +74,7 @@ class AskTest(unittest.TestCase):
     def test_sends_the_facts_and_reads_the_answer(self):
         now = int(time.time())
         result = summary.write_summary(SNAPSHOT | {"updated_at": now})
-        self.assertEqual(result, {"text": "A route 7 bus is 16 minutes behind.", "data_from": now})
+        self.assertEqual(result, {"text": "A bus on route 7 is 16 minutes behind.", "data_from": now})
         self.assertEqual(self.seen["path"], f"/accounts/abc/ai/run/{summary.MODEL}")
         self.assertEqual(self.seen["key"], "Bearer test-only")
         self.assertIn("16 minutes behind", self.seen["body"]["messages"][1]["content"])
