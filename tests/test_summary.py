@@ -37,7 +37,7 @@ class CheckTest(unittest.TestCase):
 
     def test_rejects_bad_answers(self):
         for text in ["75% of buses are late.", "Five buses are late.", "", None, "late " * 100]:
-            with self.subTest(text=text), self.assertRaises(ValueError):
+            with self.subTest(text=text), self.assertRaises(summary.NoSummary):
                 summary.check(text, self.facts)
 
 
@@ -77,6 +77,7 @@ class AskTest(unittest.TestCase):
         self.assertEqual(self.seen["path"], f"/accounts/abc/ai/run/{summary.MODEL}")
         self.assertEqual(self.seen["key"], "Bearer test-only")
         self.assertIn("16 minutes behind", self.seen["body"]["messages"][1]["content"])
+        self.assertEqual(self.seen["body"]["chat_template_kwargs"], {"enable_thinking": False})
 
     def test_no_late_buses_means_no_request(self):
         snapshot = {"buses": [bus("7", 0, "on time")], "updated_at": time.time()}
@@ -84,7 +85,7 @@ class AskTest(unittest.TestCase):
         self.assertEqual(self.seen, {})
 
     def test_never_describes_old_data(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(summary.NoSummary):
             summary.write_summary(SNAPSHOT | {"updated_at": time.time() - 3600})
         self.assertEqual(self.seen, {})
 

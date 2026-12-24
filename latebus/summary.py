@@ -27,6 +27,10 @@ NUMBER_WORDS = re.compile(
 )
 
 
+class NoSummary(Exception):
+    """Why there's no summary. We write these messages, so they're safe to log."""
+
+
 def setting(name):
     """Pasted settings often end with an invisible line break, which would break the request."""
     return os.environ.get(name, "").strip()
@@ -62,11 +66,13 @@ def find_facts(snapshot):
 def check(text, facts):
     """Return the text if it's safe to show. Otherwise raise an error."""
     text = " ".join((text or "").split())
-    if not text or len(text) > MAX_LENGTH:
-        raise ValueError("the answer is empty or too long")
+    if not text:
+        raise NoSummary("the AI's answer was empty")
+    if len(text) > MAX_LENGTH:
+        raise NoSummary(f"the AI's answer was too long: {len(text)} characters")
     allowed = set(re.findall(r"\d+", " ".join(facts)))
     if not set(re.findall(r"\d+", text)) <= allowed or NUMBER_WORDS.search(text):
-        raise ValueError("the answer has a number we didn't give it")
+        raise NoSummary(f"the AI used a number we didn't give it: {text}")
     return text
 
 
@@ -80,7 +86,9 @@ def ask(facts):
                     {"role": "system", "content": RULES},
                     {"role": "user", "content": "\n".join(facts)},
                 ],
-                "max_completion_tokens": 1000,  # this model may think before it answers
+                "max_completion_tokens": 300,
+                # thinking first is slow and can use up the limit before any answer is written
+                "chat_template_kwargs": {"enable_thinking": False},
                 "temperature": 0.3,
             }
         ).encode(),
@@ -97,7 +105,7 @@ def ask(facts):
 def write_summary(snapshot):
     """One checked summary and the time of its data, or None if no bus is late."""
     if time.time() - snapshot["updated_at"] > MAX_DATA_AGE:
-        raise ValueError("the bus data is too old")
+        raise NoSummary("the bus data is too old")
     facts = find_facts(snapshot)
     if not facts:
         return None
