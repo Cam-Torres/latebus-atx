@@ -11,6 +11,9 @@ CapMetro's live feed says when each bus should leave its next stops, but not whe
 1. checks the live bus positions and predicted times every 15 seconds, and only downloads them if they changed
 2. finds the same trip and stop in the official timetable, saved in a small indexed database
 3. compares the two, and sends the result to a live map
+4. asks an AI model to describe the worst delays in plain words, at most every 10 minutes
+
+The AI never works out a delay. It only gets facts the code already calculated, and its answer is thrown away if it contains a number that isn't in those facts.
 
 **Late** means more than 5 minutes behind at the next stop with an official time. **Ahead** means the bus may reach the next stop over a minute early. Buses that reach an official stop early usually wait there, so that doesn't count.
 
@@ -55,6 +58,7 @@ python3 -m unittest
 | `latebus/delays.py` | Decides how late each bus is |
 | `latebus/board.py` | Puts it all together |
 | `latebus/history.py` | Saves results over time in Postgres (optional) |
+| `latebus/summary.py` | Gets and checks the AI summary (optional) |
 | `latebus/server.py` | Sends the results to the website |
 | `web/src/` | The website (React and TypeScript) |
 

@@ -13,6 +13,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from latebus import summary
 from latebus.board import Board
 
 # On your own computer only you can open the site. A host sets these to open it to everyone.
@@ -20,6 +21,7 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", 8765))
 REFRESH_SECONDS = 15
 HISTORY_SECONDS = 60 * 60  # reading rarely lets the free database sleep
+SUMMARY_SECONDS = 10 * 60  # one AI summary for everyone keeps this inside the free allowance
 SITE = Path(__file__).parent.parent / "web" / "dist"
 
 
@@ -40,6 +42,8 @@ class Answer:
         self.body = None
         self.often_late = []
         self.history_due = 0
+        self.snapshot = None
+        self.summary = None
 
     def refresh_history(self):
         if time.time() < self.history_due:
@@ -50,6 +54,23 @@ class Answer:
         except Exception as error:  # the live map matters more than the history
             print(f"History failed: {type(error).__name__}", flush=True)
 
+    def fresh_summary(self):
+        if self.summary and time.time() - self.summary["data_from"] < 2 * SUMMARY_SECONDS:
+            return self.summary
+        return None
+
+    def keep_summary_fresh(self):
+        """Runs in its own thread, so a slow AI answer never holds up the map."""
+        while True:
+            if self.snapshot is None:
+                time.sleep(1)
+                continue
+            try:
+                self.summary = summary.write_summary(self.snapshot)
+            except Exception as error:  # the site works fine without a summary
+                print(f"Summary failed: {type(error).__name__}: {error}", flush=True)
+            time.sleep(SUMMARY_SECONDS)
+
     def keep_fresh(self):
         board = None
         while True:
@@ -58,7 +79,11 @@ class Answer:
                 board = board or Board()
                 board.refresh()
                 self.refresh_history()
-                answer = board.snapshot() | {"often_late": self.often_late}
+                self.snapshot = board.snapshot()
+                answer = self.snapshot | {
+                    "often_late": self.often_late,
+                    "summary": self.fresh_summary(),
+                }
                 self.body = gzip.compress(json.dumps(answer).encode())
             except Exception as error:  # a bad download must never stop the updates
                 print(f"Update failed, keeping the last good data: {error!r}", flush=True)
@@ -101,6 +126,8 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     answer = Answer()
     threading.Thread(target=answer.keep_fresh, daemon=True).start()
+    if summary.is_set_up():
+        threading.Thread(target=answer.keep_summary_fresh, daemon=True).start()
     print(f"LateBus ATX is running on port {PORT}", flush=True)
     ThreadingHTTPServer((HOST, PORT), partial(Handler, answer=answer)).serve_forever()
 

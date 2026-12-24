@@ -33,6 +33,7 @@ export interface Snapshot {
   buses: Bus[];
   routes: Route[];
   often_late: OftenLate[];
+  summary: { text: string; data_from: number } | null;
 }
 
 const REFRESH_MS = 15_000;
@@ -74,6 +75,10 @@ export function useSnapshot() {
   }, []);
 
   return { snapshot, failed };
+}
+
+export function clock(seconds: number) {
+  return new Date(seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 export function describeDelay(seconds: number) {

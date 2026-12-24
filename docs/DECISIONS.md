@@ -15,3 +15,5 @@ Append-only: add new lines, never change old ones. Format: `YYYY-MM-DD — decis
 2026-12-24 — Host on Render's free plan with Docker — no free option we found stays awake without a card, and Docker makes it easy to move
 2026-12-24 — GitHub collects history twice an hour — Render's free plan sleeps, and a slower pace lets a free database sleep too
 2026-12-24 — Store one row per route per check, not per bus — small enough for a free database, and enough to rank routes
+2026-12-24 — Cloudflare Workers AI writes the summary — it has a free daily allowance, and one summary every 10 minutes for all visitors stays well inside it
+2026-12-24 — Throw away an AI answer with a number we didn't give it — a missing summary is better than a wrong one
