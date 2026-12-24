@@ -75,7 +75,7 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
         filter: ["!=", ["get", "status"], "late"],
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 8],
-          "circle-color": ["match", ["get", "status"], "ahead", "#2f6fc4", "#5d6b7a"],
+          "circle-color": ["match", ["get", "status"], "ahead", "#2f6fc4", "#23854a"],
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 1.5,
         },

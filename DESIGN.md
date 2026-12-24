@@ -5,7 +5,7 @@ For someone at a sunny Austin bus stop with a phone: light, high contrast, quick
 - **Layout:** map and one side panel (25rem) with a soft shadow over the map. On phones the map sits on top at 45% of the screen height.
 - **The one loud thing:** late buses. They are the only large, filled markers, and they show the minutes late. Everything else stays quiet.
 - **Route numbers:** a small gray badge, like a sign on the front of a bus. It turns blue for the chosen route, and the map zooms to that route's buses.
-- **Colors:** ink `#17212b`, soft ink `#4d5a67`, lines `#d9dfe5`, late `#c2320e`, on time `#5d6b7a`, ahead `#2f6fc4`, focus `#1c5fb8`. The colors live at the top of `web/src/styles.css`.
+- **Colors:** ink `#17212b`, soft ink `#4d5a67`, lines `#d9dfe5`, late `#c2320e`, on time `#23854a`, ahead `#2f6fc4`, focus `#1c5fb8`. The colors live at the top of `web/src/styles.css`.
 - **Not color alone:** late buses also differ by size and a number.
 - **Type:** the device's own font, 14px minimum, with even-width numbers.
 - **Touch:** everything tappable is at least 44px tall.

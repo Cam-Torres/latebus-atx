@@ -43,10 +43,7 @@ export function App() {
     <div className="app">
       <main className="panel">
         <header>
-          <h1 translate="no">
-            <img src="/favicon.svg" alt="" width="28" height="28" />
-            LateBus ATX
-          </h1>
+          <h1 translate="no">LateBus ATX</h1>
           <p className="summary" aria-live="polite">
             {!snapshot && !failed && "Finding Austin's buses…"}
             {!snapshot && failed && "Can't reach the bus data. Trying again every 15 seconds."}
