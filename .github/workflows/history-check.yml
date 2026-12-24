@@ -1,0 +1,35 @@
+# One-time check: did GitHub start the "record" workflow by itself?
+# It doesn't use a schedule, because the schedule is what we're testing. Pushing this
+# branch starts it, and the "tomorrow-morning" environment holds it on a timer.
+# Never merged into main. Delete this branch and the environment afterwards.
+name: history-check
+
+on:
+  push:
+    branches: [history-check]
+
+permissions:
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment:
+      name: tomorrow-morning
+      deployment: false
+    timeout-minutes: 5
+    steps:
+      - name: Count automatic runs since collecting was turned on
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          runs=$(gh run list --workflow record.yml --event schedule --created ">=2026-12-24T19:44:00Z" --limit 100 --json conclusion,createdAt)
+          started=$(jq length <<< "$runs")
+          worked=$(jq 'map(select(.conclusion == "success")) | length' <<< "$runs")
+          echo "Automatic runs: $started started, $worked succeeded" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -r '.[] | "- \(.createdAt) \(.conclusion)"' <<< "$runs" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$worked" -eq 0 ]; then
+            echo "::error::History is not collecting by itself"
+            exit 1
+          fi
