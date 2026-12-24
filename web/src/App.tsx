@@ -48,12 +48,7 @@ export function App() {
               </>
             )}
           </p>
-          {snapshot?.summary && !selected && (
-            <p className="ai">
-              {snapshot.summary.text}
-              <small>Written by AI from {clock(snapshot.summary.data_from)} data</small>
-            </p>
-          )}
+          {snapshot?.summary && !selected && <p className="ai">{snapshot.summary.text}</p>}
         </header>
 
         <ul className="legend" aria-label="Map colors">

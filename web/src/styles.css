@@ -32,7 +32,6 @@ h1 { font-size: 1.125rem; font-weight: 700; }
 .summary strong { color: var(--late); font-variant-numeric: tabular-nums; }
 
 .ai { margin-top: 0.75rem; text-wrap: pretty; }
-.ai small { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--ink-soft); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 .legend li { display: flex; align-items: center; gap: 0.45rem; }
