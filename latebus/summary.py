@@ -27,8 +27,13 @@ NUMBER_WORDS = re.compile(
 )
 
 
+def setting(name):
+    """Pasted settings often end with an invisible line break, which would break the request."""
+    return os.environ.get(name, "").strip()
+
+
 def is_set_up():
-    return bool(os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN"))
+    return bool(setting("CLOUDFLARE_ACCOUNT_ID") and setting("CLOUDFLARE_API_TOKEN"))
 
 
 def find_facts(snapshot):
@@ -66,7 +71,7 @@ def check(text, facts):
 
 
 def ask(facts):
-    account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    account = setting("CLOUDFLARE_ACCOUNT_ID")
     request = Request(
         f"{API}/accounts/{account}/ai/run/{MODEL}",
         data=json.dumps(
@@ -80,7 +85,7 @@ def ask(facts):
             }
         ).encode(),
         headers={
-            "Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN']}",
+            "Authorization": f"Bearer {setting('CLOUDFLARE_API_TOKEN')}",
             "Content-Type": "application/json",
             "User-Agent": "latebus-atx",
         },

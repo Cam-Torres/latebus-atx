@@ -11,6 +11,7 @@ Someone could send lots of requests to use up the free plan limits. Cache result
 - The server only answers with the bus list and the built site files, and never lists folders
 - The app runs in its container as a user without admin rights
 - Treat downloaded data as untrusted: never run it, and escape it before showing it on the site
+- Never log the text of an error from a request that carries a key: it can include the key
 
 ## What we're not worried about
 There are no logins, payments or personal data. All bus data is already public.
