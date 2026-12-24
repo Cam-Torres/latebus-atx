@@ -65,7 +65,7 @@ class AskTest(unittest.TestCase):
         self.addCleanup(web.shutdown)
         for change in (
             patch.object(summary, "API", f"http://127.0.0.1:{web.server_port}"),
-            patch.dict("os.environ", CLOUDFLARE_ACCOUNT_ID="abc", CLOUDFLARE_API_TOKEN="test-only"),
+            patch.dict("os.environ", CLOUDFLARE_ACCOUNT_ID="abc\n", CLOUDFLARE_API_TOKEN=" test-only\n"),
         ):
             change.start()
             self.addCleanup(change.stop)
@@ -87,6 +87,25 @@ class AskTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summary.write_summary(SNAPSHOT | {"updated_at": time.time() - 3600})
         self.assertEqual(self.seen, {})
+
+
+class LogTest(unittest.TestCase):
+    def test_errors_never_print_the_key(self):
+        class Stop(Exception):
+            pass
+
+        answer = server.Answer()
+        answer.snapshot = {}
+        error = ValueError("Invalid header value b'Bearer secret-key'")
+        with (
+            patch.object(summary, "write_summary", side_effect=error),
+            patch.object(server.time, "sleep", side_effect=Stop),
+            patch("builtins.print") as log,
+            self.assertRaises(Stop),
+        ):
+            answer.keep_summary_fresh()
+        self.assertIn("ValueError", str(log.call_args))
+        self.assertNotIn("secret-key", str(log.call_args))
 
 
 class ExpiryTest(unittest.TestCase):

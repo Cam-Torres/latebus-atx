@@ -68,7 +68,8 @@ class Answer:
             try:
                 self.summary = summary.write_summary(self.snapshot)
             except Exception as error:  # the site works fine without a summary
-                print(f"Summary failed: {type(error).__name__}: {error}", flush=True)
+                # never print the message: it can contain the secret key
+                print(f"Summary failed: {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
             time.sleep(SUMMARY_SECONDS)
 
     def keep_fresh(self):
