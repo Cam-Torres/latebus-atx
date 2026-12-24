@@ -13,3 +13,5 @@ Append-only: add new lines, never change old ones. Format: `YYYY-MM-DD — decis
 2026-12-24 — Keep the timetable in SQLite, rebuilt daily — it needs no server and makes lookups almost instant
 2026-12-24 — MapLibre with OpenFreeMap — free, with no key or account
 2026-12-24 — Host on Render's free plan with Docker — no free option we found stays awake without a card, and Docker makes it easy to move
+2026-12-24 — GitHub collects history twice an hour — Render's free plan sleeps, and a slower pace lets a free database sleep too
+2026-12-24 — Store one row per route per check, not per bus — small enough for a free database, and enough to rank routes

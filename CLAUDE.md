@@ -3,9 +3,11 @@
 A live tracker of late buses in Austin. A portfolio project by Cameron Torres.
 
 ## Stack
-- Python backend, standard library only (SQLite holds the timetable)
+- Python backend: standard library plus psycopg for Postgres (SQLite holds the timetable)
 - React + TypeScript site in `web/`, built with Vite, map by MapLibre with free OpenFreeMap tiles
-- Planned: Postgres history, AI summary. Everything must run on free plans.
+- Live at https://latebus-atx.onrender.com (Render free plan, deploys from `main`)
+- Postgres history (optional, needs `DATABASE_URL`), filled by `.github/workflows/record.yml`
+- Planned: AI summary. Everything must run on free plans.
 
 ## Hard rules
 - No secrets in git
@@ -17,7 +19,8 @@ A live tracker of late buses in Austin. A portfolio project by Cameron Torres.
 ## Commands
 - Run: `SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem python3 -m latebus`
 - Site: `cd web && npm run build`, then `SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem python3 -m latebus.server` and open http://localhost:8765
-- Test: `python3 -m unittest`
+- Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- Test: `.venv/bin/python -m unittest` (the Postgres tests only run on GitHub)
 
 ## Self-check
 Before calling a change done, run the app or site and use the changed part like a user would (`/verify`), fix what's broken, then report what was checked. Tests passing is not enough. Docs-only changes can skip this. For anything in a browser, check phone and desktop widths, links, forms and console errors.

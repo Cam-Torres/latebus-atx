@@ -5,3 +5,7 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /
+    envVars:
+      # The Postgres address is a secret, so it's typed in on Render and never saved here
+      - key: DATABASE_URL
+        sync: false

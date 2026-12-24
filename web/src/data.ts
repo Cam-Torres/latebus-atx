@@ -22,10 +22,17 @@ export interface Route {
   late: number;
 }
 
+export interface OftenLate {
+  route: string;
+  name: string;
+  late_percent: number;
+}
+
 export interface Snapshot {
   updated_at: number;
   buses: Bus[];
   routes: Route[];
+  often_late: OftenLate[];
 }
 
 const REFRESH_MS = 15_000;

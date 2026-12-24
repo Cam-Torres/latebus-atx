@@ -19,7 +19,18 @@ from latebus.board import Board
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", 8765))
 REFRESH_SECONDS = 15
+HISTORY_SECONDS = 60 * 60  # reading rarely lets the free database sleep
 SITE = Path(__file__).parent.parent / "web" / "dist"
+
+
+def read_history():
+    """The routes most often late this week, or nothing if there is no database."""
+    if not os.environ.get("DATABASE_URL"):
+        return []
+    from latebus import history  # only needs the Postgres package when there is a database
+
+    with history.connect() as database:
+        return history.often_late(database)
 
 
 class Answer:
@@ -27,6 +38,17 @@ class Answer:
 
     def __init__(self):
         self.body = None
+        self.often_late = []
+        self.history_due = 0
+
+    def refresh_history(self):
+        if time.time() < self.history_due:
+            return
+        self.history_due = time.time() + HISTORY_SECONDS
+        try:
+            self.often_late = read_history()
+        except Exception as error:  # the live map matters more than the history
+            print(f"History failed: {type(error).__name__}", flush=True)
 
     def keep_fresh(self):
         board = None
@@ -35,7 +57,9 @@ class Answer:
             try:
                 board = board or Board()
                 board.refresh()
-                self.body = gzip.compress(json.dumps(board.snapshot()).encode())
+                self.refresh_history()
+                answer = board.snapshot() | {"often_late": self.often_late}
+                self.body = gzip.compress(json.dumps(answer).encode())
             except Exception as error:  # a bad download must never stop the updates
                 print(f"Update failed, keeping the last good data: {error!r}", flush=True)
             time.sleep(max(1, REFRESH_SECONDS - (time.time() - started)))

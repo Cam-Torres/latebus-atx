@@ -108,6 +108,21 @@ export function App() {
           </ul>
         </section>
 
+        {snapshot && snapshot.often_late.length > 0 && (
+          <section aria-labelledby="week-title">
+            <h2 id="week-title">Most often late, past 7 days</h2>
+            <ul className="week">
+              {snapshot.often_late.map((route) => (
+                <li key={route.route}>
+                  <span className="number">{route.route}</span>
+                  <span className="name">{route.name}</span>
+                  <span className="delay">late {route.late_percent}% of checks</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <footer>
           {updated && (
             <p data-stale={minutesOld >= 5 || failed}>

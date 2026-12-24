@@ -9,6 +9,8 @@ RUN npm run build
 # Step 2: the finished app, with only Python and the built site
 FROM python:3-slim
 WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 COPY latebus/ latebus/
 COPY --from=site /site/dist web/dist
 RUN useradd app && mkdir data && chown app data
