@@ -67,6 +67,8 @@ class Answer:
                 continue
             try:
                 self.summary = summary.write_summary(self.snapshot)
+            except summary.NoSummary as reason:
+                print(f"No summary: {reason}", flush=True)
             except Exception as error:  # the site works fine without a summary
                 # never print the message: it can contain the secret key
                 print(f"Summary failed: {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
