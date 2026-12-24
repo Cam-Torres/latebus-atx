@@ -1,0 +1,14 @@
+# Decisions
+
+Append-only: add new lines, never change old ones. Format: `YYYY-MM-DD — decision — why`
+
+2026-12-24 — Austin only — its live data is public and needs no key; no public live feed was found for Dallas
+2026-12-24 — Python backend, React + TypeScript site, Postgres — widely used, well documented, and a good fit for a small live-data app
+2026-12-24 — Everything must run on free plans — this is a personal project with no budget
+2026-12-24 — Late means more than 5 minutes behind, early means more than 1 minute ahead — simple limits, easy to change in `latebus/delays.py`
+2026-12-24 — Rank routes by the median delay — one very late bus shouldn't make a whole route look bad
+2026-12-24 — Judge lateness at the next stop with an official time (16% of stops) — the times in between are estimates
+2026-12-24 — "Early" became "ahead", judged at the next stop and never at official stops — in our recording, most buses that reached an official stop early waited there
+2026-12-24 — Use departure times before arrival times — a route's first stop has no arrival time, so buses stuck there were never flagged
+2026-12-24 — Keep the timetable in SQLite, rebuilt daily — it needs no server and makes lookups almost instant
+2026-12-24 — MapLibre with OpenFreeMap — free, with no key or account

@@ -1,0 +1,131 @@
+import { lazy, Suspense, useMemo, useState } from "react";
+import { type Route, type Status, describeDelay, useSnapshot } from "./data";
+
+// The map library is large, so the page shows its text first and loads the map after
+const BusMap = lazy(() => import("./BusMap"));
+
+const STATUSES: { status: Status; label: string }[] = [
+  { status: "late", label: "late" },
+  { status: "on time", label: "on time" },
+  { status: "ahead", label: "ahead" },
+];
+
+function matches(route: Route, search: string) {
+  return `${route.route} ${route.name}`.toLowerCase().includes(search.trim().toLowerCase());
+}
+
+export function App() {
+  const { snapshot, failed } = useSnapshot();
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const buses = useMemo(
+    () => (snapshot?.buses ?? []).filter((bus) => !selected || bus.route === selected),
+    [snapshot, selected],
+  );
+  const routes = (snapshot?.routes ?? [])
+    .filter((route) => matches(route, search))
+    .sort((a, b) => Number(b.route === search.trim()) - Number(a.route === search.trim()));
+  const selectedRoute = snapshot?.routes.find((route) => route.route === selected);
+  const count = (status: Status) => buses.filter((bus) => bus.status === status).length;
+
+  const updated = snapshot && new Date(snapshot.updated_at * 1000);
+  const minutesOld = updated ? Math.floor((Date.now() - updated.getTime()) / 60_000) : 0;
+
+  return (
+    <div className="app">
+      <main className="panel">
+        <header>
+          <h1>LateBus ATX</h1>
+          <p className="summary" aria-live="polite">
+            {!snapshot && !failed && "Finding Austin's buses…"}
+            {!snapshot && failed && "Can't reach the bus data. Trying again every 15 seconds."}
+            {snapshot && buses.length === 0 && "No buses are on a route right now."}
+            {snapshot && buses.length > 0 && (
+              <>
+                <strong>{count("late")}</strong> of {buses.length} buses{" "}
+                {selectedRoute ? `on route ${selectedRoute.route}` : "in Austin"} are running late.
+              </>
+            )}
+          </p>
+        </header>
+
+        <ul className="legend" aria-label="Map colors">
+          {STATUSES.map(({ status, label }) => (
+            <li key={status} data-status={status}>
+              {snapshot ? count(status) : "–"} {label}
+            </li>
+          ))}
+        </ul>
+
+        <div className="search">
+          <label htmlFor="search">Find your route</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Number or name, like 7 or Duval"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+
+        <section aria-labelledby="routes-title">
+          <div className="section-head">
+            <h2 id="routes-title">Routes, most delayed first</h2>
+            {selected && (
+              <button type="button" className="clear" onClick={() => setSelected(null)}>
+                Show all buses
+              </button>
+            )}
+          </div>
+          {snapshot && routes.length === 0 && (
+            <p className="empty">
+              {search ? `No route running now matches “${search}”.` : "No routes to show right now."}
+            </p>
+          )}
+          <ul className="routes">
+            {routes.map((route) => (
+              <li key={route.route}>
+                <button
+                  type="button"
+                  aria-pressed={route.route === selected}
+                  onClick={() => setSelected(route.route === selected ? null : route.route)}
+                >
+                  <span className="number">{route.route}</span>
+                  <span className="name">
+                    {route.name}
+                    <small>
+                      {route.buses} {route.buses === 1 ? "bus" : "buses"}
+                      {route.late > 0 && `, ${route.late} late`}
+                    </small>
+                  </span>
+                  <span className="delay" data-late={route.delay_seconds > 300}>
+                    {describeDelay(route.delay_seconds)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <footer>
+          {updated && (
+            <p data-stale={minutesOld >= 5 || failed}>
+              Bus data from {updated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              {minutesOld >= 5 && ` (${minutesOld} minutes old)`}
+              {failed && ". Can't reach the server, still trying."}
+            </p>
+          )}
+          <p>
+            Late means more than 5 minutes behind at the next stop with an official time. Ahead
+            means the bus may reach the next stop over a minute early. Uses{" "}
+            <a href="https://data.texas.gov">CapMetro open data</a>. Not affiliated with CapMetro.
+          </p>
+        </footer>
+      </main>
+      <Suspense fallback={<div className="map" />}>
+        <BusMap buses={buses} />
+      </Suspense>
+    </div>
+  );
+}

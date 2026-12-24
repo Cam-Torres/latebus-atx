@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# downloaded and generated data
+data/
+
+# build output
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+build/
+
+# OS, editor and personal files
+.DS_Store
+.vscode/
+.claude/state/
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/launch.json
