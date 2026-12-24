@@ -7,7 +7,8 @@ A live tracker of late buses in Austin. A portfolio project by Cameron Torres.
 - React + TypeScript site in `web/`, built with Vite, map by MapLibre with free OpenFreeMap tiles
 - Live at https://latebus-atx.onrender.com (Render free plan, deploys from `main`)
 - Postgres history (optional, needs `DATABASE_URL`), filled by `.github/workflows/record.yml`
-- Planned: AI summary. Everything must run on free plans.
+- AI summary (optional, needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`): Cloudflare Workers AI
+- Everything must run on free plans.
 
 ## Hard rules
 - No secrets in git

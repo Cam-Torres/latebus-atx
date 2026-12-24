@@ -31,6 +31,9 @@ h1 { font-size: 1.125rem; font-weight: 700; }
 .summary { margin-top: 0.5rem; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
 .summary strong { color: var(--late); font-variant-numeric: tabular-nums; }
 
+.ai { margin-top: 0.75rem; text-wrap: pretty; }
+.ai small { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--ink-soft); }
+
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 .legend li { display: flex; align-items: center; gap: 0.45rem; }
 .legend li::before { content: ""; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--on-time); }

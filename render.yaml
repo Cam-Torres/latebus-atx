@@ -9,3 +9,8 @@ services:
       # The Postgres address is a secret, so it's typed in on Render and never saved here
       - key: DATABASE_URL
         sync: false
+      # For the AI summary, also typed in on Render
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

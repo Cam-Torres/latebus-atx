@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
-import { type Route, type Status, describeDelay, useSnapshot } from "./data";
+import { type Route, type Status, clock, describeDelay, useSnapshot } from "./data";
 
 // The map library is large, so the page shows its text first and loads the map after
 const BusMap = lazy(() => import("./BusMap"));
@@ -48,6 +48,12 @@ export function App() {
               </>
             )}
           </p>
+          {snapshot?.summary && !selected && (
+            <p className="ai">
+              {snapshot.summary.text}
+              <small>Written by AI from {clock(snapshot.summary.data_from)} data</small>
+            </p>
+          )}
         </header>
 
         <ul className="legend" aria-label="Map colors">
@@ -126,7 +132,7 @@ export function App() {
         <footer>
           {updated && (
             <p data-stale={minutesOld >= 5 || failed}>
-              Bus data from {updated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              Bus data from {clock(snapshot.updated_at)}
               {minutesOld >= 5 && ` (${minutesOld} minutes old)`}
               {failed && ". Can't reach the server, still trying."}
             </p>
