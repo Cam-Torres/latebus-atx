@@ -6,6 +6,7 @@ same ready-made answer, so 1,000 visitors cost CapMetro no more than one.
 
 import gzip
 import json
+import os
 import threading
 import time
 from functools import partial
@@ -14,7 +15,9 @@ from pathlib import Path
 
 from latebus.board import Board
 
-PORT = 8765
+# On your own computer only you can open the site. A host sets these to open it to everyone.
+HOST = os.environ.get("HOST", "127.0.0.1")
+PORT = int(os.environ.get("PORT", 8765))
 REFRESH_SECONDS = 15
 SITE = Path(__file__).parent.parent / "web" / "dist"
 
@@ -57,6 +60,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def end_headers(self):
+        # Vite puts a code in each file name that changes with the content, so
+        # browsers can safely keep these files instead of downloading them again
+        if self.path.startswith("/assets/"):
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        super().end_headers()
+
+    def list_directory(self, path):
+        self.send_error(404)  # don't show visitors a list of files
+
     def log_message(self, *args):
         pass  # don't keep a record of visitors
 
@@ -64,8 +77,8 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     answer = Answer()
     threading.Thread(target=answer.keep_fresh, daemon=True).start()
-    print(f"LateBus ATX is at http://localhost:{PORT}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, answer=answer)).serve_forever()
+    print(f"LateBus ATX is running on port {PORT}", flush=True)
+    ThreadingHTTPServer((HOST, PORT), partial(Handler, answer=answer)).serve_forever()
 
 
 if __name__ == "__main__":
