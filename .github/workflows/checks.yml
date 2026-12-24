@@ -57,12 +57,26 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - run: python -m unittest
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/postgres
+      - name: Save real bus data to the test database
+        run: python -m latebus.record
+        env:
+          DATABASE_URL: postgresql://postgres:test-only@localhost:5432/postgres
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*

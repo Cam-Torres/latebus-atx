@@ -2,7 +2,7 @@
 
 Shows which Austin buses are running late right now, using CapMetro's public data.
 
-**Status:** works on your own computer. Not online yet.
+**See it live: [latebus-atx.onrender.com](https://latebus-atx.onrender.com)** (free hosting, so it can take about a minute to wake up)
 
 ## How it works
 
@@ -31,6 +31,7 @@ It still misses many buses that become late after the check, because it relies o
 Needs Python 3.10+ and Node.js 22+. The first run downloads a 48 MB timetable.
 
 ```bash
+pip install -r requirements.txt
 cd web && npm install && npm run build && cd ..
 python3 -m latebus.server
 ```
@@ -53,6 +54,7 @@ python3 -m unittest
 | `latebus/timetable.py` | Stores the timetable for fast lookups |
 | `latebus/delays.py` | Decides how late each bus is |
 | `latebus/board.py` | Puts it all together |
+| `latebus/history.py` | Saves results over time in Postgres (optional) |
 | `latebus/server.py` | Sends the results to the website |
 | `web/src/` | The website (React and TypeScript) |
 

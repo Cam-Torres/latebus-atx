@@ -1,5 +1,6 @@
 *
 !latebus
+!requirements.txt
 !web
 web/node_modules
 web/dist

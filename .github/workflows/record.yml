@@ -1,0 +1,32 @@
+# Saves how late every route is, twice an hour, even while the website sleeps.
+# Off until the repository variable COLLECT_HISTORY is "true" and the secret DATABASE_URL is set.
+name: record
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    if: vars.COLLECT_HISTORY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: echo "today=$(date +%F)" >> "$GITHUB_OUTPUT"
+        id: date
+      - uses: actions/cache@v6  # download the 48 MB timetable once a day, not every run
+        with:
+          path: data
+          key: timetable-${{ steps.date.outputs.today }}
+      - run: pip install -r requirements.txt
+      - run: python -m latebus.record
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
