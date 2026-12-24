@@ -8,6 +8,8 @@ Someone could send lots of requests to use up the free plan limits. Cache result
 
 ## Rules we follow
 - Always check website certificates when downloading data
+- The server only answers with the bus list and the built site files, and never lists folders
+- The app runs in its container as a user without admin rights
 - Treat downloaded data as untrusted: never run it, and escape it before showing it on the site
 
 ## What we're not worried about

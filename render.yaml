@@ -1,0 +1,7 @@
+# Tells Render (render.com) how to run the site
+services:
+  - type: web
+    name: latebus-atx
+    runtime: docker
+    plan: free
+    healthCheckPath: /
