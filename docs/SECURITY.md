@@ -1,7 +1,7 @@
 # Security
 
 ## What we protect
-Keys for hosting, the database and AI, once they exist. They live in `.env`, which git ignores.
+Keys for the database, the AI and the GitHub token that starts the history collector. They live only in Render, GitHub and Cloudflare settings, or in `.env`, which git ignores. The GitHub token can only run actions in this one repository.
 
 ## Who could misuse it and how
 Someone could send lots of requests to use up the free plan limits. Cache results and share one AI summary between all visitors.

@@ -2,7 +2,7 @@
 
 Shows which Austin buses are running late right now, using CapMetro's public data.
 
-**See it live: [latebus-atx.onrender.com](https://latebus-atx.onrender.com)** (free hosting, so it can take about a minute to wake up)
+**See it live: [latebus-atx.onrender.com](https://latebus-atx.onrender.com)** (free hosting, so it can take up to a minute to wake up)
 
 ## How it works
 
@@ -58,6 +58,7 @@ python3 -m unittest
 | `latebus/delays.py` | Decides how late each bus is |
 | `latebus/board.py` | Puts it all together |
 | `latebus/history.py` | Saves results over time in Postgres (optional) |
+| `timer/worker.js` | Starts the history collector twice an hour (optional, runs on Cloudflare) |
 | `latebus/summary.py` | Gets and checks the AI summary (optional) |
 | `latebus/server.py` | Sends the results to the website |
 | `web/src/` | The website (React and TypeScript) |

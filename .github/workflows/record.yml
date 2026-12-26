@@ -1,4 +1,5 @@
 # Saves how late every route is, twice an hour, even while the website sleeps.
+# timer/worker.js starts it on time. GitHub's own schedule below is a backup that often runs hours late.
 # Off until the repository variable COLLECT_HISTORY is "true" and the secret DATABASE_URL is set.
 name: record
 

@@ -8,7 +8,9 @@ import os
 import psycopg
 
 DAYS = 7
-MIN_CHECKS = 20  # skip routes we have barely seen, so one bad bus can't top the list
+# Skip routes we have barely seen, so one bad bus or one bad day can't top the list
+MIN_CHECKS = 20
+MIN_DAYS = 3
 
 CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS route_checks (
@@ -55,10 +57,11 @@ def often_late(database, limit=5):
         FROM route_checks
         WHERE checked_at > now() - make_interval(days => %s)
         GROUP BY route
-        HAVING sum(buses) >= %s AND sum(late) > 0
+        HAVING count(*) >= %s AND sum(late) > 0
+            AND count(DISTINCT (checked_at AT TIME ZONE 'America/Chicago')::date) >= %s
         ORDER BY percent DESC, route
         LIMIT %s
         """,
-        (DAYS, MIN_CHECKS, limit),
+        (DAYS, MIN_CHECKS, MIN_DAYS, limit),
     ).fetchall()
     return [{"route": route, "name": name, "late_percent": percent} for route, name, percent in rows]
