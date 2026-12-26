@@ -52,23 +52,18 @@ function fillPopup(box: HTMLElement, bus: Bus) {
   box.replaceChildren(...lines);
 }
 
-/** A late bus's red circle with its minutes inside, drawn at twice the size to stay sharp. */
+/** The minutes inside a late bus's circle, drawn at twice the size to stay sharp. */
 function lateMarker(label: string) {
-  const size = 64;
+  // Slightly smaller than the circle: a number shows unless another circle would reach it
+  const size = 52;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const pen = canvas.getContext("2d")!;
-  pen.arc(size / 2, size / 2, 30, 0, 2 * Math.PI);
-  pen.fillStyle = "#c2320e";
-  pen.fill();
-  pen.lineWidth = 4;
-  pen.strokeStyle = "#ffffff";
-  pen.stroke();
   pen.fillStyle = "#ffffff";
   pen.font = "700 24px system-ui, sans-serif";
   pen.textAlign = "center";
   pen.textBaseline = "middle";
-  pen.fillText(label, size / 2, size / 2 + 1, 50);
+  pen.fillText(label, size / 2, size / 2 + 1, 48);
   return pen.getImageData(0, 0, size, size);
 }
 
@@ -114,8 +109,8 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
           "circle-stroke-width": 1.5,
         },
       });
-      // Every late bus gets a plain red circle. The numbered circles go on top, and the map
-      // leaves out any that would touch another, keeping the latest bus. So numbers never mix.
+      // Every late bus gets a red circle. The numbers go on top, and where buses overlap the
+      // map keeps only the latest bus's number. So numbers never mix.
       instance.addLayer({
         id: "late-dots",
         type: "circle",
