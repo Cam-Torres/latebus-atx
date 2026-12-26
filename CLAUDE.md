@@ -6,7 +6,7 @@ A live tracker of late buses in Austin. A portfolio project by Cameron Torres.
 - Python backend: standard library plus psycopg for Postgres (SQLite holds the timetable)
 - React + TypeScript site in `web/`, built with Vite, map by MapLibre with free OpenFreeMap tiles
 - Live at https://latebus-atx.onrender.com (Render free plan, deploys from `main`)
-- Postgres history (optional, needs `DATABASE_URL`), filled by `.github/workflows/record.yml`
+- Postgres history on Neon (optional, needs `DATABASE_URL`), filled by `.github/workflows/record.yml`
 - AI summary (optional, needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`): Cloudflare Workers AI
 - Everything must run on free plans.
 
@@ -31,4 +31,5 @@ Before calling a change done, run the app or site and use the changed part like 
 - `docs/DECISIONS.md`: why things are the way they are
 - `PRODUCT.md`: who it's for and what matters
 - `docs/SECURITY.md`: what to protect
+- `docs/SERVICES.md`: every outside service and which keys it uses (names only)
 - `DESIGN.md`: the look, once it exists

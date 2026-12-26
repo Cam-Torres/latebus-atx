@@ -63,6 +63,8 @@ python3 -m unittest
 | `latebus/server.py` | Sends the results to the website |
 | `web/src/` | The website (React and TypeScript) |
 
+Outside services, and which keys each one needs: [docs/SERVICES.md](docs/SERVICES.md).
+
 ## Credits
 
 Data: [CapMetro on the Texas Open Data Portal](https://data.texas.gov). Map: [OpenFreeMap](https://openfreemap.org), with data from OpenStreetMap. This project isn't affiliated with CapMetro.
