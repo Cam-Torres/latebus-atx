@@ -18,3 +18,6 @@ Append-only: add new lines, never change old ones. Format: `YYYY-MM-DD — decis
 2026-12-24 — Cloudflare Workers AI writes the summary — it has a free daily allowance, and one summary every 10 minutes for all visitors stays well inside it
 2026-12-24 — Throw away an AI answer with a number we didn't give it — a missing summary is better than a wrong one
 2026-12-26 — Pack a finished timetable into the Docker image, and rebuild it only when CapMetro's file changes (replaces the daily rebuild) — making it on Render's small free server kept visitors waiting after every wake-up
+2026-12-26 — A Cloudflare timer starts the GitHub history job — GitHub's own schedule ran every 3 to 8 hours instead of twice an hour
+2026-12-26 — Don't keep the Render site awake with regular visits — it would download live data all day, and Render may suspend free sites with heavy traffic
+2026-12-26 — A route needs 20 checks on 3 different days to be listed as often late — counting buses let a route qualify after a few checks
