@@ -16,4 +16,7 @@ COPY --from=site /site/dist web/dist
 RUN useradd app && mkdir data && chown app data
 USER app
 ENV HOST=0.0.0.0 PYTHONDONTWRITEBYTECODE=1
+# Pack a finished timetable, so the site shows buses soon after it wakes up.
+# If CapMetro can't be reached now, the site makes the timetable when it starts.
+RUN python -m latebus.timetable || echo "No timetable packed"
 CMD ["python", "-m", "latebus.server"]

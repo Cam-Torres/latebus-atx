@@ -81,13 +81,13 @@ class Answer:
             try:
                 board = board or Board()
                 board.refresh()
-                self.refresh_history()
                 self.snapshot = board.snapshot()
                 answer = self.snapshot | {
                     "often_late": self.often_late,
                     "summary": self.fresh_summary(),
                 }
                 self.body = gzip.compress(json.dumps(answer).encode())
+                self.refresh_history()  # after the buses, so a slow database never delays them
             except Exception as error:  # a bad download must never stop the updates
                 print(f"Update failed, keeping the last good data: {error!r}", flush=True)
             time.sleep(max(1, REFRESH_SECONDS - (time.time() - started)))

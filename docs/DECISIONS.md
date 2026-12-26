@@ -17,3 +17,4 @@ Append-only: add new lines, never change old ones. Format: `YYYY-MM-DD — decis
 2026-12-24 — Store one row per route per check, not per bus — small enough for a free database, and enough to rank routes
 2026-12-24 — Cloudflare Workers AI writes the summary — it has a free daily allowance, and one summary every 10 minutes for all visitors stays well inside it
 2026-12-24 — Throw away an AI answer with a number we didn't give it — a missing summary is better than a wrong one
+2026-12-26 — Pack a finished timetable into the Docker image, and rebuild it only when CapMetro's file changes (replaces the daily rebuild) — making it on Render's small free server kept visitors waiting after every wake-up
