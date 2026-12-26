@@ -51,7 +51,13 @@ class ServerTest(unittest.TestCase):
         with urlopen(self.url + "/assets/app.js") as response:
             self.assertIn("immutable", response.headers["Cache-Control"])
         with urlopen(self.url + "/") as response:
-            self.assertIsNone(response.headers["Cache-Control"])
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_browsers_never_keep_a_missing_asset(self):
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(self.url + "/assets/not-here.js")
+        caught.exception.close()
+        self.assertEqual(caught.exception.headers["Cache-Control"], "no-store")
 
     def test_hides_file_lists(self):
         self.assertEqual(self.status_of("/assets/"), 404)

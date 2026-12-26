@@ -114,30 +114,16 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
           "circle-stroke-width": 1.5,
         },
       });
-      // Every late bus gets a plain red circle. The numbered circles go on top, and the map
-      // leaves out any that would touch another, keeping the latest bus. So numbers never mix.
+      // Circle and number are one picture, so when buses overlap, the latest one covers the others
       instance.addLayer({
         id: "late-dots",
-        type: "circle",
-        source: "buses",
-        filter: ["==", ["get", "status"], "late"],
-        layout: { "circle-sort-key": ["get", "delay_seconds"] },
-        paint: {
-          "circle-radius": 14,
-          "circle-color": "#c2320e",
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 2,
-        },
-      });
-      instance.addLayer({
-        id: "late-numbers",
         type: "symbol",
         source: "buses",
         filter: ["==", ["get", "status"], "late"],
         layout: {
-          "symbol-sort-key": ["-", ["get", "delay_seconds"]], // the lowest is placed first
+          "symbol-sort-key": ["get", "delay_seconds"],
           "icon-image": ["concat", LATE_MARKER, ["get", "label"]],
-          "icon-padding": 0,
+          "icon-allow-overlap": true,
         },
       });
 
