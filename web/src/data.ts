@@ -37,17 +37,20 @@ export interface Snapshot {
 }
 
 const REFRESH_MS = 15_000;
+const LATE_SECONDS = 5 * 60; // the same limit as latebus/delays.py
 const RETRY_MS = 3_000; // while the server is still loading its first data
 
 export function useSnapshot() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState(Date.now); // so the page notices when its data gets old
 
   useEffect(() => {
     let stopped = false;
     let retry: ReturnType<typeof setTimeout>;
     async function load() {
       if (document.hidden) return; // don't use data while the tab is in the background
+      setNow(Date.now());
       try {
         const response = await fetch("/api/buses");
         if (response.status === 503) {
@@ -74,15 +77,21 @@ export function useSnapshot() {
     };
   }, []);
 
-  return { snapshot, failed };
+  return { snapshot, failed, now };
 }
 
 export function clock(seconds: number) {
   return new Date(seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
+export function isLate(seconds: number) {
+  return seconds > LATE_SECONDS;
+}
+
+/** "Late" is only for buses past the limit. A smaller delay is "behind". */
 export function describeDelay(seconds: number) {
   const minutes = Math.round(Math.abs(seconds) / 60);
   if (minutes === 0) return "on time";
-  return `${minutes} min ${seconds > 0 ? "late" : "ahead"}`;
+  if (seconds < 0) return `${minutes} min ahead`;
+  return `${minutes} min ${isLate(seconds) ? "late" : "behind"}`;
 }

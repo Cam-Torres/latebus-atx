@@ -35,6 +35,8 @@ h1 { font-size: 1.0625rem; font-weight: 700; }
 .summary { margin-top: 0.2rem; font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
 .summary strong { color: var(--late); font-variant-numeric: tabular-nums; }
 
+/* When the data is old, the numbers above may be wrong, so this sits right under them */
+.stale { margin-top: 0.35rem; padding: 0.35rem 0.6rem; font-weight: 600; color: var(--late); background: var(--late-tint); border-radius: 0.4rem; }
 .ai { margin-top: 0.35rem; color: var(--ink-soft); text-wrap: pretty; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
@@ -84,21 +86,23 @@ h2 { font-size: 1rem; font-weight: 600; }
 .name { min-width: 0; overflow-wrap: anywhere; }
 .name small { display: block; font-size: 0.875rem; color: var(--ink-soft); }
 .name small b { font-weight: 600; color: var(--late); }
-.delay { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.delay[data-late="true"] { padding: 0.1rem 0.5rem; font-weight: 600; color: var(--late); background: var(--late-tint); border-radius: 0.4rem; }
+.delay { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.delay small { display: block; font-size: 0.875rem; color: var(--ink-soft); }
+.delay [data-late="true"] { display: inline-block; margin-right: -0.5rem; padding: 0.1rem 0.5rem; font-weight: 600; color: var(--late); background: var(--late-tint); border-radius: 0.4rem; }
 
 footer { display: grid; gap: 0.35rem; font-size: 0.875rem; color: var(--ink-soft); }
 footer a { color: var(--focus); text-underline-offset: 0.2em; }
-footer [data-stale="true"] { font-weight: 600; color: var(--late); }
 
-.maplibregl-popup-content { padding: 0.75rem 2rem 0.75rem 0.9rem; font: 400 0.9375rem/1.4 system-ui, sans-serif; color: var(--ink); border-radius: 0.6rem; box-shadow: 0 4px 18px rgb(23 33 43 / 0.2); }
+/* .map comes first here so these win over the map library's own styles */
+.map .maplibregl-popup-content { padding: 0.75rem 2.75rem 0.75rem 0.9rem; font: 400 0.9375rem/1.4 system-ui, sans-serif; color: var(--ink); border-radius: 0.6rem; box-shadow: 0 4px 18px rgb(23 33 43 / 0.2); }
 .bus-popup { display: grid; gap: 0.1rem; }
 .bus-popup strong { font-size: 1rem; }
 .bus-popup strong + span { font-weight: 600; }
 .bus-popup[data-status="late"] strong + span { color: var(--late); }
 .bus-popup[data-status="ahead"] strong + span { color: var(--ahead); }
 .bus-popup span:last-child { color: var(--ink-soft); }
-.maplibregl-popup-close-button { width: 1.75rem; height: 1.75rem; font-size: 1.1rem; }
+.map .maplibregl-popup-close-button { width: 2.75rem; height: 2.75rem; font-size: 1.25rem; }
+.map .maplibregl-ctrl-group button { width: 2.75rem; height: 2.75rem; }
 
 @media (max-width: 48rem) {
   .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }

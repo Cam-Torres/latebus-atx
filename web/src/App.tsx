@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
-import { type Route, type Status, clock, describeDelay, useSnapshot } from "./data";
+import { type Route, type Status, clock, describeDelay, isLate, useSnapshot } from "./data";
 
 // The map library is large, so the page shows its text first and loads the map after
 const BusMap = lazy(() => import("./BusMap"));
@@ -17,7 +17,7 @@ function matches(route: Route, search: string) {
 }
 
 export function App() {
-  const { snapshot, failed } = useSnapshot();
+  const { snapshot, failed, now } = useSnapshot();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -37,7 +37,8 @@ export function App() {
   }
 
   const updated = snapshot && new Date(snapshot.updated_at * 1000);
-  const minutesOld = updated ? Math.floor((Date.now() - updated.getTime()) / 60_000) : 0;
+  const minutesOld = updated ? Math.floor((now - updated.getTime()) / 60_000) : 0;
+  const stale = snapshot !== null && (minutesOld >= 5 || failed);
 
   return (
     <div className="app">
@@ -61,6 +62,12 @@ export function App() {
               </>
             )}
           </p>
+          {stale && (
+            <p className="stale" role="status">
+              {minutesOld >= 5 ? `This is from ${minutesOld} minutes ago.` : "Can't reach the bus data."}{" "}
+              Trying to update…
+            </p>
+          )}
           {snapshot?.summary && !selected && <p className="ai">{snapshot.summary.text}</p>}
         </header>
 
@@ -126,8 +133,11 @@ export function App() {
                       )}
                     </small>
                   </span>
-                  <span className="delay" data-late={route.delay_seconds > 300}>
-                    {describeDelay(route.delay_seconds)}
+                  <span className="delay">
+                    <span data-late={isLate(route.delay_seconds)}>
+                      {describeDelay(route.delay_seconds)}
+                    </span>
+                    {route.buses > 1 && <small>typical bus</small>}
                   </span>
                 </button>
               </li>
@@ -152,15 +162,12 @@ export function App() {
 
         <footer>
           {updated && (
-            <p data-stale={minutesOld >= 5 || failed}>
-              Bus data from {clock(snapshot.updated_at)}
-              {minutesOld >= 5 && ` (${minutesOld} minutes old)`}
-              {failed && ". Can't reach the server, still trying."}
-            </p>
+            <p>Bus data from {clock(snapshot.updated_at)}</p>
           )}
           <p>
             Late means more than 5 minutes behind at the next stop with an official time. Ahead
-            means the bus may reach the next stop over a minute early. Uses{" "}
+            means the bus may reach the next stop over a minute early. A route's typical bus is
+            the one in the middle, from most behind to most ahead. Uses{" "}
             <a href="https://data.texas.gov">CapMetro open data</a>. Not affiliated with CapMetro.
           </p>
         </footer>
