@@ -3,7 +3,7 @@
 For someone at a sunny Austin bus stop with a phone: light, high contrast, quick to read.
 
 - **Layout:** map and one side panel (25rem) with a soft shadow over the map. On phones the map sits on top at 45% of the screen height.
-- **The one loud thing:** late buses. They are the only large, filled markers, and they show the minutes late. Where they overlap, only the latest bus shows its number, and the others are plain red circles until you zoom in. Everything else stays quiet.
+- **The one loud thing:** late buses. They are the only large, filled markers, and they show the minutes late. Every late bus keeps its number at any zoom. The number is part of the circle, so where buses overlap, the latest one covers the others. Everything else stays quiet.
 - **Route numbers:** a small gray badge, like a sign on the front of a bus. It turns blue for the chosen route, and the map zooms to that route's buses.
 - **Colors:** ink `#17212b`, soft ink `#4d5a67`, lines `#d9dfe5`, late `#c2320e`, on time `#23854a`, ahead `#2f6fc4`, focus `#1c5fb8`. The colors live at the top of `web/src/styles.css`.
 - **Not color alone:** late buses also differ by size and a number.
