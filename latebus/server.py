@@ -108,16 +108,17 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
-    def end_headers(self):
-        # Vite puts a code in each file name that changes with the content, so
-        # browsers can safely keep these files instead of downloading them again
-        if self.path.startswith("/assets/"):
-            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
-        super().end_headers()
+    def send_response(self, code, message=None):
+        super().send_response(code, message)
+        # Vite puts a code in each file name that changes with the content, so browsers can
+        # safely keep these files. They must not keep anything else, or visitors would see
+        # the old page after an update.
+        found = code in (200, 304)
+        keep = found and self.path.startswith("/assets/")
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable" if keep else "no-store")
 
     def list_directory(self, path):
         self.send_error(404)  # don't show visitors a list of files

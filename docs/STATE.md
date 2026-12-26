@@ -13,7 +13,7 @@ Version 1 is live. Collect history twice an hour.
 5. Repeat the accuracy test on a normal weekday
 
 ## Last test results
-2026-12-26: all 37 tests pass (3 need Postgres and run on GitHub). Starting up takes about 0.2 s of computing, down from 2.5 s. The AI summary works on the live site. Accuracy (2026-12-24): 90.3% right on 1,199 checks of 166 buses (first version 88.9%), false alarms down from 18 to 2, 114 late buses missed.
+2026-12-26: all 38 tests pass (3 need Postgres and run on GitHub). Starting up takes about 0.2 s of computing, down from 2.5 s. The AI summary works on the live site. Accuracy (2026-12-24): 90.3% right on 1,199 checks of 166 buses (first version 88.9%), false alarms down from 18 to 2, 114 late buses missed.
 
 2026-12-26 design check: nine issues found and fixed (route wording, overlapping late buses, popups that went out of date, small map buttons, hidden old-data warning, link previews, route links, bus details without the map). The history job now tries 3 times when a download drops.
 
