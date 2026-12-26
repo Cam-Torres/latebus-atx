@@ -85,7 +85,7 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const popup = useRef<{ busId: string; box: HTMLElement; window: Popup } | null>(null);
-  const shown = useRef(selected);
+  const shown = useRef<string | null>(null);
   const latest = useRef(buses);
   latest.current = buses;
 
@@ -114,16 +114,30 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
           "circle-stroke-width": 1.5,
         },
       });
-      // Circle and number are one picture, so when buses overlap, the latest one covers the others
+      // Every late bus gets a plain red circle. The numbered circles go on top, and the map
+      // leaves out any that would touch another, keeping the latest bus. So numbers never mix.
       instance.addLayer({
         id: "late-dots",
+        type: "circle",
+        source: "buses",
+        filter: ["==", ["get", "status"], "late"],
+        layout: { "circle-sort-key": ["get", "delay_seconds"] },
+        paint: {
+          "circle-radius": 14,
+          "circle-color": "#c2320e",
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2,
+        },
+      });
+      instance.addLayer({
+        id: "late-numbers",
         type: "symbol",
         source: "buses",
         filter: ["==", ["get", "status"], "late"],
         layout: {
-          "symbol-sort-key": ["get", "delay_seconds"],
+          "symbol-sort-key": ["-", ["get", "delay_seconds"]], // the lowest is placed first
           "icon-image": ["concat", LATE_MARKER, ["get", "label"]],
-          "icon-allow-overlap": true,
+          "icon-padding": 0,
         },
       });
 
@@ -170,19 +184,20 @@ export default function BusMap({ buses, selected }: { buses: Bus[]; selected: st
   }, [buses]);
 
   // Zoom to the chosen route, but only when the choice changes, not on every update.
+  // A link to a route opens before its buses have loaded, so wait for them.
   // The map library skips the animation for people who asked for less motion.
   useEffect(() => {
-    if (!map.current || shown.current === selected) return;
+    if (!map.current || shown.current === selected || (selected && buses.length === 0)) return;
     shown.current = selected;
     popup.current?.window.remove();
     if (!selected) {
       map.current.easeTo({ center: AUSTIN, zoom: CITY_ZOOM, duration: 700 });
-    } else if (latest.current.length > 0) {
+    } else {
       const bounds = new LngLatBounds();
-      for (const bus of latest.current) bounds.extend([bus.lon, bus.lat]);
+      for (const bus of buses) bounds.extend([bus.lon, bus.lat]);
       map.current.fitBounds(bounds, { padding: 64, maxZoom: 13, duration: 700 });
     }
-  }, [selected]);
+  }, [selected, buses]);
 
   return <div ref={container} className="map" role="region" aria-label="Map of Austin buses" />;
 }
