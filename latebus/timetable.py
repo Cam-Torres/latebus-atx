@@ -1,18 +1,21 @@
 """The official timetable, stored as a small SQLite database for fast lookups.
 
-CapMetro's file holds over a million planned stops. Reading it all takes about a
-second, so we do that once a day and save it with an index. After that, finding one
-trip's stops takes far less than a millisecond.
+CapMetro's file holds over a million planned stops. Reading it all is slow on a small
+free server, so we do that only when CapMetro publishes a new one, and save it with an
+index. After that, finding one trip's stops takes far less than a millisecond.
+
+The Dockerfile runs this file, so the website starts with a timetable already made:
+python3 -m latebus.timetable
 """
 
 import csv
 import io
 import re
 import sqlite3
-import time
 import zipfile
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 from latebus.feeds import TIMETABLE_URL
 
@@ -36,12 +39,19 @@ def _rows(archive, name):
     return csv.DictReader(io.TextIOWrapper(archive.open(name), "utf-8-sig"))
 
 
-def _download(path):
-    partial = path.with_suffix(".part")  # a failed download never replaces a good file
-    with urlopen(TIMETABLE_URL, timeout=60) as response, open(partial, "wb") as file:
-        while chunk := response.read(1 << 20):
-            file.write(chunk)
-    partial.replace(path)
+def _download(path, etag):
+    """Download the timetable and return its label, or None if `etag` is still the newest."""
+    headers = {"If-None-Match": etag} if etag else {}
+    try:
+        with urlopen(Request(TIMETABLE_URL, headers=headers), timeout=60) as response:
+            with open(path, "wb") as file:
+                while chunk := response.read(1 << 20):
+                    file.write(chunk)
+            return response.headers.get("ETag") or ""
+    except HTTPError as error:
+        if error.code == 304:
+            return None
+        raise
 
 
 def build(zip_path, database_path):
@@ -106,12 +116,29 @@ class Timetable:
         return self.trips[trip_id]
 
 
-def load():
-    """Open the timetable, downloading and indexing a new one if it's over a day old."""
+def update():
+    """Make sure the saved timetable is CapMetro's newest. Returns where it is."""
     DATA.mkdir(exist_ok=True)
     zip_path, database_path = DATA / "gtfs.zip", DATA / "timetable.db"
-    if not zip_path.exists() or time.time() - zip_path.stat().st_mtime > ONE_DAY:
-        _download(zip_path)
-    if not database_path.exists() or database_path.stat().st_mtime < zip_path.stat().st_mtime:
-        build(zip_path, database_path)
-    return Timetable(database_path)
+    etag_path = DATA / "timetable.etag"
+    have_one = database_path.exists() and etag_path.exists()
+    try:
+        etag = _download(zip_path, etag_path.read_text() if have_one else None)
+        if etag is not None:
+            build(zip_path, database_path)
+            etag_path.write_text(etag)  # last, so a build that fails is tried again
+    except OSError as error:  # a slightly old timetable is better than no site
+        if not have_one:
+            raise
+        print(f"Timetable check failed, using the saved one: {type(error).__name__}", flush=True)
+    finally:
+        zip_path.unlink(missing_ok=True)
+    return database_path
+
+
+def load():
+    return Timetable(update())
+
+
+if __name__ == "__main__":
+    update()
