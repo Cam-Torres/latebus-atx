@@ -69,4 +69,4 @@ Outside services, and which keys each one needs: [docs/SERVICES.md](docs/SERVICE
 
 Data: [CapMetro on the Texas Open Data Portal](https://data.texas.gov). Map: [OpenFreeMap](https://openfreemap.org), with data from OpenStreetMap. This project isn't affiliated with CapMetro.
 
-Built by Cameron Torres with AI help (Claude Code).
+Built by Cameron Torres.
