@@ -4,6 +4,8 @@ Shows which Austin buses are running late right now, using CapMetro's public dat
 
 **See it live: [latebus-atx.onrender.com](https://latebus-atx.onrender.com)** (free hosting, so it can take up to a minute to wake up)
 
+[![Map of Austin with late buses marked in red, next to a list of the most delayed routes](web/public/share.jpg)](https://latebus-atx.onrender.com)
+
 ## How it works
 
 CapMetro's live feed says when each bus should leave its next stops, but not whether it is late. LateBus ATX:
@@ -68,5 +70,9 @@ Outside services, and which keys each one needs: [docs/SERVICES.md](docs/SERVICE
 ## Credits
 
 Data: [CapMetro on the Texas Open Data Portal](https://data.texas.gov). Map: [OpenFreeMap](https://openfreemap.org), with data from OpenStreetMap. This project isn't affiliated with CapMetro.
+
+## License
+
+The code is free to use under the [MIT License](LICENSE).
 
 Built by Cameron Torres with AI help (Claude Code).
