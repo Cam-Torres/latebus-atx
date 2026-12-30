@@ -87,43 +87,60 @@ def judge(ahead, planned, day_start):
     return max(0, lateness)
 
 
+def find_delay(vehicle, updates, planned_stops, now):
+    """Work out one bus's delay, or return None if it isn't on a route right now."""
+    trip_id = vehicle.get("trip", {}).get("tripId")
+    update = updates.get(trip_id)
+    if not update or update["trip"].get("scheduleRelationship") == "CANCELED":
+        return None  # parked, or no prediction for this bus
+
+    planned = planned_stops(trip_id)
+    ahead = [
+        (stop, expected)
+        for stop, expected in stops_ahead(update, vehicle.get("currentStopSequence", 0), now)
+        if stop["stopSequence"] in planned
+    ]
+    if not ahead:
+        return None  # trip finished, or not in the timetable
+
+    trip = update["trip"]
+    return BusDelay(
+        vehicle_id=vehicle["vehicle"]["id"],
+        trip_id=trip_id,
+        route_id=trip["routeId"],
+        next_stop_id=ahead[0][0]["stopId"],
+        delay_seconds=judge(ahead, planned, start_of_service_day(trip["startDate"])),
+        latitude=vehicle["position"]["latitude"],
+        longitude=vehicle["position"]["longitude"],
+    )
+
+
 def find_delays(vehicles, trip_updates, planned_stops, now):
     """Work out the delay of every bus that is on a route right now.
 
     vehicles and trip_updates are lists from the live feeds. planned_stops is a
     function that takes a trip id and returns that trip's timetable, as
     {stop number: (planned seconds into the day, is it an official time?)}.
+
+    A bus with missing or broken details is left out, so it can't stop the others.
     """
-    updates = {update["trip"]["tripId"]: update for update in trip_updates}
+    updates = {update.get("trip", {}).get("tripId"): update for update in trip_updates}
     delays = []
+    broken = 0
     for vehicle in vehicles:
-        trip_id = vehicle.get("trip", {}).get("tripId")
-        update = updates.get(trip_id)
-        if not update or update["trip"].get("scheduleRelationship") == "CANCELED":
-            continue  # parked, or no prediction for this bus
-
-        planned = planned_stops(trip_id)
-        ahead = [
-            (stop, expected)
-            for stop, expected in stops_ahead(update, vehicle.get("currentStopSequence", 0), now)
-            if stop["stopSequence"] in planned
-        ]
-        if not ahead:
-            continue  # trip finished, or not in the timetable
-
-        day_start = start_of_service_day(update["trip"]["startDate"])
-        trip = update["trip"]
-        delays.append(
-            BusDelay(
-                vehicle_id=vehicle["vehicle"]["id"],
-                trip_id=trip_id,
-                route_id=trip["routeId"],
-                next_stop_id=ahead[0][0]["stopId"],
-                delay_seconds=judge(ahead, planned, day_start),
-                latitude=vehicle["position"]["latitude"],
-                longitude=vehicle["position"]["longitude"],
-            )
-        )
+        try:
+            delay = find_delay(vehicle, updates, planned_stops, now)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            broken += 1
+            continue
+        if delay:
+            delays.append(delay)
+    if broken and not delays:
+        # The feed itself must have changed. An error keeps the last good data on the site,
+        # where an empty list would wrongly say that no buses are running.
+        raise ValueError(f"none of the buses could be read ({broken} broken)")
+    if broken:
+        print(f"Left out {broken} buses with broken details", flush=True)
     return delays
 
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { type Bus, type Route, type Status, clock, describeDelay, isLate, useSnapshot } from "./data";
+import { MapBoundary } from "./MapBoundary";
 
 // The map library is large, so the page shows its text first and loads the map after
 const BusMap = lazy(() => import("./BusMap"));
@@ -207,9 +208,11 @@ export function App() {
           </p>
         </footer>
       </main>
-      <Suspense fallback={<div className="map" />}>
-        <BusMap buses={buses} selected={selected} />
-      </Suspense>
+      <MapBoundary>
+        <Suspense fallback={<div className="map" />}>
+          <BusMap buses={buses} selected={selected} />
+        </Suspense>
+      </MapBoundary>
     </div>
   );
 }

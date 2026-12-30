@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime
+from unittest.mock import patch
 
 from latebus.delays import AUSTIN, find_delays, rank_routes, start_of_service_day
 
@@ -109,6 +110,22 @@ class FindDelays(unittest.TestCase):
         self.assertEqual(self.run_one([make_stop(1, EIGHT_AM)], current_stop=2), [])  # finished
         parked = [make_vehicle(trip_id=None)]
         self.assertEqual(find_delays(parked, [make_update(good)], lambda trip: self.planned, EIGHT_AM), [])
+
+    def test_one_broken_bus_does_not_stop_the_others(self):
+        broken = make_vehicle("t2")
+        del broken["position"]
+        stops = [make_stop(4, EIGHT_AM + 1200)]
+        updates = [make_update(stops), make_update(stops, trip_id="t2"), {}]
+        with patch("builtins.print"):
+            delays = find_delays([broken, make_vehicle()], updates, lambda trip: self.planned, EIGHT_AM)
+        self.assertEqual([bus.trip_id for bus in delays], ["t1"])
+
+    def test_fails_when_every_bus_is_broken(self):
+        broken = make_vehicle()
+        del broken["position"]
+        updates = [make_update([make_stop(4, EIGHT_AM + 1200)])]
+        with self.assertRaises(ValueError):
+            find_delays([broken], updates, lambda trip: self.planned, EIGHT_AM)
 
 
 class RankRoutes(unittest.TestCase):
