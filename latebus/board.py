@@ -15,6 +15,7 @@ class Board:
         self.timetable = timetable.load()
         self.timetable_checked = time.time()
         self.delays = []
+        self.feed_times = None  # when the feeds behind self.delays were made
 
     def refresh(self):
         """Fetch both feeds at the same time, then work out the delays again."""
@@ -22,19 +23,22 @@ class Board:
             self.timetable = timetable.load()
             self.timetable_checked = time.time()
         with ThreadPoolExecutor() as pool:
-            changed = list(pool.map(LiveFeed.refresh, [self.vehicles, self.trips]))
-        if any(changed):
+            list(pool.map(LiveFeed.refresh, [self.vehicles, self.trips]))
+        feed_times = (self.vehicles.made_at, self.trips.made_at)
+        if feed_times != self.feed_times:
             self.delays = find_delays(
                 self.vehicles.records,
                 self.trips.records,
                 self.timetable.planned_stops,
                 now=self.vehicles.made_at,
             )
+            # Last, so if anything above fails, the old delays keep their old time
+            self.feed_times = feed_times
 
     @property
     def updated_at(self):
         """The age of the older feed, so the page never claims to be fresher than it is."""
-        return min(self.vehicles.made_at, self.trips.made_at)
+        return min(self.feed_times)
 
     def snapshot(self):
         """Everything the website needs, ready to turn into JSON."""

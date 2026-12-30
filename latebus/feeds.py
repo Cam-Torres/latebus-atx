@@ -25,7 +25,7 @@ class LiveFeed:
         self.records = []
 
     def refresh(self):
-        """Get the newest version. Returns True if anything changed."""
+        """Get the newest version, if there is one."""
         headers = {"If-None-Match": self.etag} if self.etag else {}
         try:
             with urlopen(Request(self.url, headers=headers), timeout=30) as response:
@@ -33,9 +33,8 @@ class LiveFeed:
                 etag = response.headers.get("ETag")
         except HTTPError as error:
             if error.code == 304:
-                return False
+                return
             raise
         self.made_at = int(feed["header"]["timestamp"])
         self.records = [e[self.key] for e in feed.get("entity", []) if self.key in e]
         self.etag = etag
-        return True

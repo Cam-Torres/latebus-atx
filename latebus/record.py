@@ -4,6 +4,8 @@ python3 -m latebus.record
 
 import sys
 import time
+from http.client import HTTPException
+from zipfile import BadZipFile
 
 from latebus import history
 from latebus.board import Board
@@ -11,6 +13,8 @@ from latebus.board import Board
 STALE_SECONDS = 10 * 60
 TRIES = 3
 WAIT_SECONDS = 15
+# No connection, a live feed cut off halfway, and a timetable cut off halfway
+DOWNLOAD_ERRORS = (OSError, HTTPException, BadZipFile)
 
 
 def load_board():
@@ -20,7 +24,7 @@ def load_board():
             board = Board()
             board.refresh()
             return board
-        except OSError as error:
+        except DOWNLOAD_ERRORS as error:
             if not tries_left:
                 raise
             print(f"Download failed, trying again: {type(error).__name__}", flush=True)

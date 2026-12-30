@@ -127,7 +127,7 @@ def update():
         if etag is not None:
             build(zip_path, database_path)
             etag_path.write_text(etag)  # last, so a build that fails is tried again
-    except OSError as error:  # a slightly old timetable is better than no site
+    except Exception as error:  # any problem: a slightly old timetable is better than no site
         if not have_one:
             raise
         print(f"Timetable check failed, using the saved one: {type(error).__name__}", flush=True)

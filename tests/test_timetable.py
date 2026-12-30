@@ -76,6 +76,15 @@ class UpdateTest(unittest.TestCase):
         with patch("builtins.print"):
             self.assertEqual(self.stops(), {"s1": "Main St"})
 
+    def test_keeps_the_saved_one_when_the_new_one_is_damaged(self):
+        self.stops()
+        whole = small_zip("New St")
+        self.etag, self.zip = '"v2"', whole[: len(whole) // 2]
+        with patch("builtins.print"):
+            self.assertEqual(self.stops(), {"s1": "Main St"})
+        self.zip = whole
+        self.assertEqual(self.stops(), {"s1": "New St"})  # the next check gets the new one
+
     def test_fails_when_there_is_nothing_saved(self):
         self.etag = "down"
         with self.assertRaises(OSError):
